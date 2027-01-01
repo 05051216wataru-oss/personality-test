@@ -1,2 +1,2 @@
-# personality-test
+16type_personality_quiz_v4.html
  16タイプ性格診断
