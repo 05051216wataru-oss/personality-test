@@ -25,19 +25,20 @@ h2{font-size:clamp(20px,4.5vw,26px);line-height:1.55;margin:0 0 22px}
 <body>
 <main>
 <div class="brand">PERSONALITY DISCOVERY</div>
-<h1>16タイプ性格診断</h1>
+<h1>16タイプ性格診断 Ver.4</h1>
 <p class="lead">そのときの自分に近い答えを選んでみよう。<br>質問は毎回ランダムに入れ替わるよ。</p>
 
 <section class="card" id="intro">
   <h2>今の自分を、ちょっと深掘り。</h2>
-  <p class="result-desc">全200問のストックから4軸それぞれ10問、合計40問を毎回ランダムに選び、4つの性格軸をもとにタイプを判定します。正解・不正解はありません。深く考えすぎず、直感で選んでね。</p>
+  <p class="result-desc">全200問からランダムに出題。20問のライト版と40問のじっくり版を選べます。4つの性格軸を均等に判定します。正解・不正解はありません。深く考えすぎず、直感で選んでね。</p>
   <div style="text-align:center;margin:24px 0 8px"><span class="pill">全200問からランダム出題</span><span class="pill">全16タイプ</span><span class="pill">4軸分析</span></div>
+  <div style="display:grid;gap:10px;margin:20px 0"><button class="answer" id="lightMode" aria-pressed="true">● 20問：お手軽診断（各軸5問）</button><button class="answer" id="fullMode" aria-pressed="false">○ 40問：じっくり診断（各軸10問）</button></div>
   <div class="result-actions"><button class="btn primary" id="start">診断を始める</button></div>
   <p class="note">この診断は自己理解を楽しむためのオリジナル簡易テストです。医学的・心理学的な診断や、公式MBTI検査ではありません。</p>
 </section>
 
 <section class="card hidden" id="quiz">
-  <div class="meta"><span id="counter">質問 1 / 40</span><span id="axisLabel">外向型 / 内向型</span></div>
+  <div class="meta"><span id="counter">質問 1 / 20</span><span id="axisLabel">外向型 / 内向型</span></div>
   <div class="track"><div class="bar" id="progress"></div></div>
   <h2 id="prompt"></h2>
   <div class="answers" id="answers"></div>
@@ -55,7 +56,10 @@ h2{font-size:clamp(20px,4.5vw,26px);line-height:1.55;margin:0 0 22px}
   <div id="axisResults"></div>
   <p class="result-desc" id="description"></p>
   <div class="result-actions">
-    <button class="btn primary" id="again">別の質問で再診断</button>
+    <button class="btn primary" id="again">同じモードで再診断</button>
+    <button class="btn secondary" id="switch20">20問で再診断</button>
+    <button class="btn secondary" id="switch40">40問で再診断</button>
+    <button class="btn secondary" id="home">モード選択へ戻る</button>
     <button class="btn secondary" id="copy">結果をコピー</button>
   </div>
   <p class="note">回答の組み合わせによる簡易的な傾向表示です。状況や経験によって結果が変わることもあります。</p>
@@ -284,14 +288,18 @@ ISFP:'自分の感性や価値観を大切にし、自然体で行動するタ�
 ESTP:'現場の状況を素早くつかみ、行動しながら解決するタイプ。実践力があり、変化のある環境にも対応します。',
 ESFP:'人との時間やその場の体験を楽しむタイプ。親しみやすく、目の前の機会を活かして周囲を明るくします。'
 };
-let questions=[],answers=[],idx=0,lastResult='';
+let questions=[],answers=[],idx=0,lastResult='',mode=20;
 const $=id=>document.getElementById(id);
 const axisNames={EI:'外向型 / 内向型',SN:'感覚型 / 直観型',TF:'思考型 / 感情型',JP:'判断型 / 知覚型'};
 function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
-function start(){questions=shuffle(['EI','SN','TF','JP'].flatMap(axis=>shuffle(bank.filter(q=>q[0]===axis)).slice(0,10)));answers=Array(40).fill(null);idx=0;$('intro').classList.add('hidden');$('result').classList.add('hidden');$('quiz').classList.remove('hidden');render()}
+function start(){questions=shuffle(['EI','SN','TF','JP'].flatMap(axis=>shuffle(bank.filter(q=>q[0]===axis)).slice(0,mode/4)));answers=Array(questions.length).fill(null);idx=0;$('intro').classList.add('hidden');$('result').classList.add('hidden');$('quiz').classList.remove('hidden');$('copy').textContent='結果をコピー';render()}
 function render(){let q=questions[idx];$('counter').textContent=`質問 ${idx+1} / ${questions.length}`;$('axisLabel').textContent=axisNames[q[0]];$('progress').style.width=`${idx/questions.length*100}%`;$('prompt').textContent=q[1];$('answers').innerHTML='';[q[2],q[3]].forEach((v,n)=>{let b=document.createElement('button');b.className='answer';b.textContent=(n===0?'A　':'B　')+v;b.onclick=()=>{answers[idx]=n;if(idx<questions.length-1){idx++;render()}else showResult()};$('answers').appendChild(b)});$('back').disabled=idx===0}
 function showResult(){let scores={EI:0,SN:0,TF:0,JP:0},counts={EI:0,SN:0,TF:0,JP:0};questions.forEach((q,i)=>{scores[q[0]]+=answers[i]===0?1:-1;counts[q[0]]++});let type='';[['EI','E','I'],['SN','S','N'],['TF','T','F'],['JP','J','P']].forEach(([k,a,b])=>type+=scores[k]>=0?a:b);lastResult=type;$('quiz').classList.add('hidden');$('result').classList.remove('hidden');$('type').textContent=type;$('typeName').textContent=names[type][0];$('typeSub').textContent=names[type][1];$('description').textContent=descriptions[type];$('progress').style.width='100%';$('axisResults').innerHTML='';[['EI','外向型','内向型','E','I'],['SN','感覚型','直観型','S','N'],['TF','思考型','感情型','T','F'],['JP','判断型','知覚型','J','P']].forEach(([k,left,right,a,b])=>{let pct=Math.round((scores[k]+counts[k])/(2*counts[k])*100);let chosen=scores[k]>=0?left:right;let row=document.createElement('div');row.className='axis';row.innerHTML=`<div class="axis-head"><span>${left} (${a})</span><strong>${chosen}</strong><span>${right} (${b})</span></div><div class="axis-track"><div class="axis-fill" style="width:${pct}%"></div></div>`;$('axisResults').appendChild(row)})}
-$('start').onclick=start;$('again').onclick=start;$('restart').onclick=()=>{if(confirm('最初からやり直しますか？'))start()};$('back').onclick=()=>{if(idx>0){idx--;render()}};$('copy').onclick=async()=>{let text=`16タイプ性格診断：${lastResult}（${names[lastResult][0]}）\n${descriptions[lastResult]}\n※自己理解を楽しむための簡易診断です。`;try{await navigator.clipboard.writeText(text);$('copy').textContent='コピーしました！'}catch(e){prompt('この結果をコピーしてください',text)}};
+function setMode(n){mode=n;['lightMode','fullMode'].forEach((id,i)=>{let active=n===(i===0?20:40);$(id).setAttribute('aria-pressed',String(active));$(id).textContent=(active?'● ':'○ ')+(i===0?'20問：お手軽診断（各軸5問）':'40問：じっくり診断（各軸10問）');$(id).style.borderColor=active?'var(--gold)':'';});}
+$('lightMode').onclick=()=>setMode(20);$('fullMode').onclick=()=>setMode(40);setMode(20);
+$('start').onclick=start;$('again').onclick=start;
+$('switch20').onclick=()=>{setMode(20);start()};$('switch40').onclick=()=>{setMode(40);start()};
+$('home').onclick=()=>{$('result').classList.add('hidden');$('intro').classList.remove('hidden');$('progress').style.width='0%'};$('restart').onclick=()=>{if(confirm('最初からやり直しますか？')){$('quiz').classList.add('hidden');$('intro').classList.remove('hidden')}};$('back').onclick=()=>{if(idx>0){idx--;render()}};$('copy').onclick=async()=>{let text=`16タイプ性格診断：${lastResult}（${names[lastResult][0]}）\n${descriptions[lastResult]}\n※自己理解を楽しむための簡易診断です。`;try{await navigator.clipboard.writeText(text);$('copy').textContent='コピーしました！'}catch(e){prompt('この結果をコピーしてください',text)}};
 </script>
 </body>
 </html>
