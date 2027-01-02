@@ -61,6 +61,7 @@ h2{font-size:clamp(20px,4.5vw,26px);line-height:1.55;margin:0 0 22px}
     <button class="btn secondary" id="switch40">40問で再診断</button>
     <button class="btn secondary" id="home">モード選択へ戻る</button>
     <button class="btn secondary" id="copy">結果をコピー</button>
+    <button class="btn secondary" id="shareX">𝕏 結果をシェア</button>
   </div>
   <p class="note">回答の組み合わせによる簡易的な傾向表示です。状況や経験によって結果が変わることもあります。</p>
 </section>
@@ -300,6 +301,21 @@ $('lightMode').onclick=()=>setMode(20);$('fullMode').onclick=()=>setMode(40);set
 $('start').onclick=start;$('again').onclick=start;
 $('switch20').onclick=()=>{setMode(20);start()};$('switch40').onclick=()=>{setMode(40);start()};
 $('home').onclick=()=>{$('result').classList.add('hidden');$('intro').classList.remove('hidden');$('progress').style.width='0%'};$('restart').onclick=()=>{if(confirm('最初からやり直しますか？')){$('quiz').classList.add('hidden');$('intro').classList.remove('hidden')}};$('back').onclick=()=>{if(idx>0){idx--;render()}};$('copy').onclick=async()=>{let text=`16タイプ性格診断：${lastResult}（${names[lastResult][0]}）\n${descriptions[lastResult]}\n※自己理解を楽しむための簡易診断です。`;try{await navigator.clipboard.writeText(text);$('copy').textContent='コピーしました！'}catch(e){prompt('この結果をコピーしてください',text)}};
-</script>
+// X（旧Twitter）で診断結果をシェア
+$('shareX').onclick=()=>{
+  const siteUrl='https://05051216wataru-oss.github.io/personality-test/';
+
+  const shareText=
+    `私の16タイプ性格診断の結果は ${lastResult}（${names[lastResult][0]}）でした！\n`+
+    `${descriptions[lastResult]}\n`+
+    `あなたは何タイプ？`;
+
+  const shareUrl=
+    'https://twitter.com/intent/tweet?text='+
+    encodeURIComponent(shareText)+
+    '&url='+encodeURIComponent(siteUrl);
+
+  window.open(shareUrl,'_blank','noopener,noreferrer');
+};</script>
 </body>
 </html>
